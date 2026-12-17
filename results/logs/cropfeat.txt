@@ -1,0 +1,19 @@
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 0% ──────────── 50.9KB/49.7MB 136.8KB/s 0.1s<6:12[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 2% ──────────── 1.4/49.7MB 13.4MB/s 0.2s<3.6s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 17% ━━────────── 8.7/49.7MB 73.0MB/s 0.3s<0.6s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 32% ━━━╸──────── 16.4/49.7MB 77.0MB/s 0.4s<0.4s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 47% ━━━━━╸────── 23.8/49.7MB 74.0MB/s 0.5s<0.4s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 63% ━━━━━━━╸──── 31.4/49.7MB 72.5MB/s 0.6s<0.3s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 80% ━━━━━━━━━╸── 39.8/49.7MB 84.4MB/s 0.7s<0.1s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 96% ━━━━━━━━━━━╸ 47.9/49.7MB 80.5MB/s 0.8s<0.0s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m.pt to 'yolov8m.pt': 100% ━━━━━━━━━━━━ 49.7MB 59.2MB/s 0.8s
+40 clips 2.28 s/clip
+80 clips 2.15 s/clip
+120 clips 2.27 s/clip
+160 clips 2.46 s/clip
+200 clips 2.59 s/clip
+240 clips 2.56 s/clip
+280 clips 2.5 s/clip
+320 clips 2.46 s/clip
+360 clips 2.39 s/clip
+400 clips 2.35 s/clip
+440 clips 2.34 s/clip
+480 clips 2.32 s/clip
+crop done 481 clips in 1115.0 s
+        t_ncrops  f_kz_gun_top5  f_kz_knife_top5  f_kz_stick_top5  f_kz_punch_top5  f_kz_stand_top5  f_kz_phone_top5
+label3                                                                                                              
+0         48.215          0.233            0.237            0.138            0.617            0.710            0.167
+1         25.865          0.148            0.130            0.094            0.647            0.578            0.130
+2         20.476          0.232            0.136            0.101            0.595            0.577            0.096

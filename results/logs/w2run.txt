@@ -1,0 +1,20 @@
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 0% ──────────── 276.0KB/89.9MB 2.6MB/s 0.1s<34.1s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 11% ━─────────── 10.1/89.9MB 33.9MB/s 0.4s<2.4s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 22% ━━╸───────── 20.0/89.9MB 36.6MB/s 0.7s<1.9s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 33% ━━━━──────── 30.0/89.9MB 39.4MB/s 0.9s<1.5s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 44% ━━━━━─────── 40.1/89.9MB 40.0MB/s 1.2s<1.2s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 55% ━━━━━━╸───── 50.1/89.9MB 39.2MB/s 1.4s<1.0s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 66% ━━━━━━━━──── 60.0/89.9MB 38.4MB/s 1.7s<0.8s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 77% ━━━━━━━━━─── 70.0/89.9MB 40.0MB/s 1.9s<0.5s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 89% ━━━━━━━━━━╸─ 80.1/89.9MB 38.3MB/s 2.2s<0.3s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8l-worldv2.pt to 'yolov8l-worldv2.pt': 100% ━━━━━━━━━━━━ 89.9MB 40.3MB/s 2.2s
+40 clips 2.44 s/clip
+80 clips 2.42 s/clip
+120 clips 2.51 s/clip
+160 clips 2.64 s/clip
+200 clips 2.85 s/clip
+240 clips 2.83 s/clip
+280 clips 2.78 s/clip
+320 clips 2.75 s/clip
+360 clips 2.7 s/clip
+400 clips 2.67 s/clip
+440 clips 2.71 s/clip
+480 clips 2.68 s/clip
+done 481 new clips in 1290.9 s
+(481, 22)
+        f_gun_max  f_gun_top3  f_knife_max  f_blunt_max  f_wpn_top3
+label3                                                             
+0           0.023       0.015        0.011        0.014       0.022
+1           0.023       0.014        0.014        0.011       0.022
+2           0.032       0.020        0.013        0.018       0.028

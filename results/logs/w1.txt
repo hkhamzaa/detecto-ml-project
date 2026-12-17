@@ -1,0 +1,18 @@
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8s-worldv2.pt to 'yolov8s-worldv2.pt': 80% ━━━━━━━━━╸── 20.0/24.7MB 192.6MB/s 0.1s<0.0s[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8s-worldv2.pt to 'yolov8s-worldv2.pt': 100% ━━━━━━━━━━━━ 24.7MB 216.4MB/s 0.1s
+  0%|                                               | 0.00/338M [00:00<?, ?iB/s]  3%|█▎                                     | 11.6M/338M [00:00<00:02, 122MiB/s] 12%|████▊                                  | 41.7M/338M [00:00<00:01, 236MiB/s] 19%|███████▍                               | 64.2M/338M [00:00<00:01, 200MiB/s] 26%|██████████                             | 87.0M/338M [00:00<00:01, 214MiB/s] 32%|████████████▊                           | 108M/338M [00:00<00:01, 199MiB/s] 38%|███████████████                         | 127M/338M [00:00<00:01, 186MiB/s] 45%|██████████████████▏                     | 154M/338M [00:00<00:00, 212MiB/s] 52%|████████████████████▋                   | 174M/338M [00:00<00:00, 196MiB/s] 57%|██████████████████████▉                 | 194M/338M [00:01<00:00, 178MiB/s] 65%|█████████████████████████▊              | 218M/338M [00:01<00:00, 199MiB/s] 74%|█████████████████████████████▌          | 250M/338M [00:01<00:00, 236MiB/s] 84%|█████████████████████████████████▍      | 282M/338M [00:01<00:00, 265MiB/s] 92%|████████████████████████████████████▉   | 312M/338M [00:01<00:00, 279MiB/s]100%|████████████████████████████████████████| 338M/338M [00:01<00:00, 230MiB/s]
+40 clips 0.39 s/clip
+80 clips 0.4 s/clip
+120 clips 0.4 s/clip
+160 clips 0.37 s/clip
+200 clips 0.36 s/clip
+240 clips 0.38 s/clip
+280 clips 0.41 s/clip
+320 clips 0.41 s/clip
+360 clips 0.4 s/clip
+400 clips 0.42 s/clip
+440 clips 0.43 s/clip
+480 clips 0.44 s/clip
+done 481 new clips in 213.5 s

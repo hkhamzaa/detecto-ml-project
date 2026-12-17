@@ -1,0 +1,7 @@
+clip_emb.csv (481, 773) | clip_zs.csv (481, 17)
+Mean zero-shot probability per class (0 = Normal, 1 = Violence, 2 = Weaponized):
+        f_z_normal_mean  f_z_empty_mean  f_z_fight_mean  f_z_gun_mean  f_z_knife_mean  f_z_robbery_mean
+label3                                                                                                 
+0                 0.291           0.087           0.351         0.070           0.029             0.171
+1                 0.053           0.010           0.794         0.020           0.011             0.112
+2                 0.104           0.053           0.484         0.087           0.009             0.263
