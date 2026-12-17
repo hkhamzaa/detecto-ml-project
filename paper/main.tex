@@ -1,0 +1,343 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Is It Violence or Just a Longer Clip?\\
+A Shortcut-Audited Two-Stage Cascade for CCTV Anomaly Detection}
+
+\author{
+\IEEEauthorblockN{Hamza Muhammad Iqbal}
+\IEEEauthorblockA{CMS 503052\\
+SEECS, NUST\\
+Islamabad, Pakistan}
+\and
+\IEEEauthorblockN{Muhammad Abdullah}
+\IEEEauthorblockA{CMS 503781\\
+SEECS, NUST\\
+Islamabad, Pakistan}
+\and
+\IEEEauthorblockN{Muhammad Faran}
+\IEEEauthorblockA{CMS 506706\\
+SEECS, NUST\\
+Islamabad, Pakistan}
+}
+
+\maketitle
+
+\begin{abstract}
+We study clip-level anomaly detection in CCTV video on the Smart-City CCTV Violence Detection (SCVD) dataset (481 clips) with a two-stage cascade: Stage~1 separates normal from anomalous clips and Stage~2 separates unarmed violence from weaponized violence. We first show that the benchmark contains a shortcut. Clip length alone reaches a cross-validated ROC-AUC of 0.94 for Stage~1 and carries 0.74 of the 1~bit of label entropy, but falls to 0.54--0.57 when positive and negative clips of similar length are compared. We therefore score every model with a duration-matched AUC, and we replace ordinary cross-validation with scene-grouped cross-validation after finding that near-duplicate clips inflate Stage~1 AUC by 0.074. Under this protocol we compare 13 classical learners (logistic regression to SVMs, Parzen windows and a from-scratch NumPy MLP) on four feature families: hand-crafted pose and motion features, frozen and fine-tuned R3D-18 video features, CLIP image embeddings and CLIP zero-shot scores. Frozen CLIP embeddings with a linear model are the most reliable choice: Stage~1 AUC $0.963\pm0.007$ and Stage~2 AUC $0.849\pm0.018$ over 25 grouped folds, with no measurable use of clip length. The full cascade reaches $79.8\pm1.0$\% three-class accuracy with 91\% anomaly recall, and 81.7\% accuracy with zero false alarms on the official test split. A fine-tuned 3D CNN and an open-vocabulary weapon detector both fail to beat this simple baseline, and we report both failures.
+\end{abstract}
+
+\begin{IEEEkeywords}
+anomaly detection, video surveillance, shortcut learning, cross-validation, CLIP, support vector machines
+\end{IEEEkeywords}
+
+\section{Introduction}
+Automatic alarms for CCTV must flag fights and armed attacks while staying quiet for ordinary scenes, because operators ignore systems that cry wolf. Public benchmarks for this task are small, so a model can score well by learning a property of how the clips were cut rather than what happens in them. Geirhos \textit{et al.}~\cite{geirhos2020} call this \textit{shortcut learning}, and Kaufman \textit{et al.}~\cite{kaufman2011} describe the related problem of leakage between training and evaluation data.
+
+SCVD~\cite{aremu2023} is one of the few datasets recorded by real surveillance cameras with a separate weaponized class. We frame it as a cascade, because the two decisions need different evidence: Stage~1 asks whether \textit{anything} unusual happens, Stage~2 asks whether a weapon is involved.
+
+\textbf{Contributions.}
+(1)~We show that clip length is a strong shortcut in SCVD and introduce a \textit{duration-matched AUC} that compares only clips of similar length, plus the within-class correlation between score and length, as a routine audit for every model.
+(2)~We show that SCVD clips cut from the same source scene make ordinary cross-validation optimistic, and use scene-grouped cross-validation instead.
+(3)~Under this audited protocol we run a broad comparison of course-level learners on four feature families and find that a linear model on frozen CLIP embeddings is both the most accurate and the most robust choice.
+(4)~We analyse the errors (learning curves, slices, calibration, drift) and report two negative results: fine-tuning a 3D CNN and adding an open-vocabulary weapon detector.
+
+\section{Related Work}
+Weakly supervised anomaly detection on long untrimmed video was popularised by Sultani \textit{et al.}~\cite{sultani2018}. Violence recognition on trimmed clips is often studied on RWF-2000~\cite{cheng2021}, which has no weapon label. SCVD~\cite{aremu2023} uses surveillance footage and adds a weaponized class; its authors propose SSIVD-Net, a deep classifier. We do not compete with that model. Instead we ask how much of the signal survives once obvious shortcuts are controlled. For features we use 3D convolutions~\cite{tran2018} pretrained on Kinetics~\cite{kay2017}, the vision-language model CLIP~\cite{radford2021}, which supports zero-shot scoring with text prompts, and the open-vocabulary detector YOLO-World~\cite{cheng2024}. Our audit follows the shortcut and leakage literature~\cite{geirhos2020,kaufman2011}.
+
+\section{Dataset and Task}
+SCVD has 481 clips at $1280\times720$ and 30~fps, in an official split of 399 training and 82 test clips (Table~\ref{tab:data}). Classes are Normal (N), Violence (V) and Weaponized (W). Stage~1 uses all clips with label $y_1=\mathbb{1}[\text{V or W}]$. Stage~2 uses only anomalous clips with $y_2=\mathbb{1}[\text{W}]$. All tuning uses training clips only; the test split is touched once per final model.
+
+\begin{table}[t]
+\caption{SCVD split and mean clip length}
+\label{tab:data}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Normal & Violence & Weaponized & Total\\
+\midrule
+Train clips & 200 & 99 & 100 & 399\\
+Test clips & 46 & 12 & 24 & 82\\
+Mean length (s) & 4.0 & 9.5 & 7.2 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Method}
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,
+ box/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=3pt},
+ arr/.style={-{Latex[length=1.6mm]}}]
+\node[box, fill=gray!10] (clip) at (0,0) {CCTV\\clip};
+\node[box] (pose) at (2.1,0.38) {Pose + flow (31-d)};
+\node[box] (vis) at (2.1,-0.38) {CLIP / R3D-18};
+\node[box, fill=blue!8] (s1) at (4.75,0) {Stage 1\\normal vs.\\anomalous};
+\node[box, fill=blue!8] (s2) at (7.1,0) {Stage 2\\violence vs.\\weaponized};
+\node[box] (n) at (4.75,-1.45) {Normal\\(no alarm)};
+\node[box] (out) at (7.1,-1.45) {Alarm:\\V or W};
+\draw[arr] (clip.east) -- ++(0.25,0) |- (pose.west);
+\draw[arr] (clip.east) -- ++(0.25,0) |- (vis.west);
+\draw[arr] (pose.east) -- (s1.west |- pose.east);
+\draw[arr] (vis.east) -- (s1.west |- vis.east);
+\draw[arr] (s1) -- node[above]{yes} (s2);
+\draw[arr] (s1) -- node[right]{no} (n);
+\draw[arr] (s2) -- (out);
+\end{tikzpicture}}
+\caption{Two-stage cascade. Each stage is a separate binary classifier on clip-level features; Stage~2 only sees clips that Stage~1 flags.}
+\label{fig:pipe}
+\end{figure}
+
+\subsection{Features}
+\textbf{Pose and motion (31-d).} YOLOv8n-pose~\cite{jocher2023} with ByteTrack~\cite{zhang2022} gives skeletons on a fixed 3-second window sampled at 10~Hz, and Farneb\"ack optical flow~\cite{farneback2003} gives motion inside and outside person boxes. Per-frame signals (joint angular velocity, wrist and ankle speed, nearest-person distance and its change, proximity, flow inside/outside/ratio) are summarised by mean, standard deviation and 90th percentile, plus the fraction of frames with two or more people.
+\textbf{R3D-18 (512-d).} A Kinetics-400 R3D-18~\cite{tran2018,kay2017} embeds 16 frames at $112\times112$. We use it frozen, and also fine-tuned end to end (5-fold, AdamW, one-cycle schedule, class-weighted cross-entropy).
+\textbf{CLIP (768-d).} CLIP ViT-L/14~\cite{radford2021} embeds 16 evenly spaced frames; we average the normalised embeddings.
+\textbf{CLIP zero-shot (12-d).} Softmax similarity to six text prompts (e.g.\ ``a CCTV image of people fighting'', ``\ldots a person holding a gun''), as mean and max over frames.
+\textbf{Person crops (768-d + 18-d).} The same CLIP embedding and prompts on YOLOv8m person crops.
+\textbf{Fusion.} Concatenation of all families.
+
+\subsection{Learners and course topics}
+Every learner is a scikit-learn~\cite{pedregosa2011} pipeline with median imputation and standardisation fitted inside each fold. Table~\ref{tab:week} maps each learner and analysis to the course week it comes from. Two are written from scratch in NumPy. The first is logistic regression trained by batch gradient descent on the L2-regularised negative log-likelihood
+\begin{equation}
+\mathcal{L}(\mathbf{w}) = -\tfrac{1}{n}\textstyle\sum_i \big[y_i\log p_i + (1-y_i)\log(1-p_i)\big] + \tfrac{\lambda}{2}\lVert\mathbf{w}\rVert^2,
+\end{equation}
+with $p_i=\sigma(\mathbf{w}^\top\mathbf{x}_i+b)$, which is maximum likelihood with a Gaussian prior. The second is a one-hidden-layer MLP with hand-derived backpropagation, verified by a numerical gradient check (relative error $<10^{-10}$). The Parzen-window classifier~\cite{parzen1962} estimates each class density in a whitened PCA space,
+\begin{equation}
+\hat p(\mathbf{x}\mid c) = \tfrac{1}{n_c}\textstyle\sum_{i:y_i=c}\mathcal{N}(\mathbf{x};\mathbf{x}_i,h^2\mathbf{I}),
+\end{equation}
+and predicts with Bayes' rule using class priors; $h$ and the number of components are tuned.
+
+\begin{table}[t]
+\caption{Course coverage: what each week contributes}
+\label{tab:week}
+\centering\footnotesize
+\begin{tabular}{@{}lp{6.0cm}@{}}
+\toprule
+Week & Used for\\
+\midrule
+2--4 & GD logistic regression (scratch), MLE, Gaussian NB, LDA, calibration\\
+5 & learning curves, slices, failure cases, grouped CV\\
+6 & mutual information; PSI (a symmetric KL divergence)\\
+7 & decision tree, random forest~\cite{breiman2001}, gradient boosting~\cite{friedman2001}\\
+8 & $k$-NN~\cite{cover1967}, Parzen window~\cite{parzen1962}\\
+10 & linear and RBF SVM~\cite{cortes1995}\\
+11 & Gaussian NB, LDA, QDA, Gaussian mixtures~\cite{dempster1977}\\
+12--13 & sklearn MLP; NumPy MLP with backprop~\cite{rumelhart1986}\\
+14 & $k$-means~\cite{lloyd1982}, GMM anomaly scores, ARI~\cite{hubert1985}\\
+15 & PCA (dimension sweeps, whitening)\\
+16 & latency, model size, drift monitoring\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Shortcut audit}
+Let $d_i$ be the length of clip $i$ and $s_i$ its score. The duration-matched AUC compares only positive/negative pairs of similar length:
+\begin{equation}
+\mathrm{AUC}_{\tau} = \frac{1}{|P_\tau|}\sum_{(i,j)\in P_\tau}\Big[\mathbb{1}(s_i>s_j)+\tfrac12\mathbb{1}(s_i=s_j)\Big],
+\end{equation}
+where $P_\tau=\{(i,j): y_i=1,\,y_j=0,\,|d_i-d_j|<\tau\}$. We use $\tau=0.5$~s (about 1{,}000 pairs per stage). A model that relies on length loses most of its AUC under this metric. We also report $\rho_{\mathrm{dur}}$, the mean absolute Spearman correlation between score and length inside each class.
+
+\subsection{Evaluation protocols}
+\textbf{Official split.} Hyper-parameters are chosen by a 5-fold grid search on ROC-AUC nested inside an outer stratified 5-fold CV on the training clips. The tuned model is refitted on all training clips and tested once; a 1{,}000-sample bootstrap~\cite{efron1979} gives 95\% intervals.
+\textbf{Scene-grouped CV.} We link two clips if the cosine similarity of their CLIP embeddings is $\ge0.95$ and treat connected components as scenes (267 groups over 481 clips). We then run grouped 5-fold CV on all 481 clips, repeated 5 times, with inner grouped folds for tuning. This is our main protocol.
+\textbf{Cascade.} Stage~1's threshold targets 90\% out-of-fold recall, since a missed attack costs more than a false alarm. Stage~2 uses Youden's $J$. Both thresholds are chosen on inner folds only.
+
+\section{Results}
+
+\subsection{Clip length is a shortcut}
+Normal clips last 4.0~s on average and anomalous clips 7--10~s (Table~\ref{tab:data}). A logistic regression on length alone reaches a cross-validated Stage~1 AUC of 0.943, close to the best visual models. Its duration-matched AUC is only 0.541, near chance. Mutual information gives the same picture: length carries 0.74~bits of the 1-bit Stage~1 label, almost five times the most informative pose feature (0.16~bits, the variability of the change in nearest-person distance), and it also ranks first for Stage~2 (0.36~bits). Fig.~\ref{fig:short} plots raw against matched AUC for every Stage~1 model. CLIP and fusion models lie on the diagonal ($\rho_{\mathrm{dur}}\approx0.2$), so their scores are not a proxy for length. Zero-shot scores and several R3D models fall well below it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{shortcut_audit_s1.png}
+\caption{Shortcut audit, Stage~1. Each point is one tuned model. Points on the diagonal keep their AUC when only clips of similar length are compared; length alone (cross) collapses to 0.57.}
+\label{fig:short}
+\end{figure}
+
+\subsection{Model comparison on the official split}
+Table~\ref{tab:zoo} lists the best model per feature family, chosen by cross-validated AUC. For Stage~1, CLIP with a linear SVM reaches 0.987 CV, 0.995 matched and 0.973 test AUC. Fusion is slightly higher on test (0.990) but not in CV. Pose features plateau near 0.79. The fine-tuned R3D-18 looks strong in CV (0.973) but drops to 0.841 on test and to 0.917 matched, a sign that it fits scene and length cues. Stage~2 is much harder: the best CV AUC is 0.835 (CLIP, logistic regression), and test AUCs rest on only 36 anomalous clips, so their intervals are wide. Zero-shot scores reach 0.955 on test but only 0.713 in CV, so we treat that test value as noise and do not select on it.
+
+\textbf{Significance.} A paired bootstrap on the same clips shows that the CLIP linear SVM beats the fine-tuned R3D-18 (out-of-fold $\Delta$AUC $+0.015$, $p=0.037$; test $+0.132$, $p=0.004$) and the frozen R3D (test $+0.179$, $p=0.001$), but is statistically tied with fusion (out-of-fold $+0.003$, $p=0.43$; test $-0.017$, $p=0.14$). We therefore keep the simpler CLIP model. For Stage~2, CLIP logistic regression beats frozen R3D out-of-fold ($+0.091$, $p=0.012$) and is tied with fusion ($p=0.80$).
+
+The from-scratch models behave as expected (Table~\ref{tab:scratch}). The NumPy MLP reaches 0.980 test AUC on CLIP (Stage~1), on par with library models. Gradient-descent logistic regression on 50 CLIP principal components matches scikit-learn to a maximum probability difference of 0.005 (test AUC 0.974 in both). The Parzen window works on CLIP (CV 0.949, test 0.914) but overfits R3D (CV 0.964, test 0.624): a kernel density in many dimensions needs far more than 399 samples.
+
+\begin{table}[t]
+\caption{Best model per feature family, official split. CV and matched AUC on training folds; test AUC with 95\% bootstrap interval.}
+\label{tab:zoo}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Stage & Features / model & CV & Matched & Test [95\% CI] & $\rho_{\mathrm{dur}}$\\
+\midrule
+\multirow{7}{*}{1} & Length only (LR) & 0.943 & 0.541 & -- & 0.99\\
+ & Pose / boosting & 0.788 & 0.743 & 0.723 [.61,.84] & 0.14\\
+ & R3D frozen / RBF-SVM & 0.972 & 0.963 & 0.795 [.68,.89] & 0.17\\
+ & R3D fine-tuned & 0.973 & 0.917 & 0.841 [.74,.93] & 0.26\\
+ & Zero-shot / boosting & 0.886 & 0.789 & 0.973 [.94,1.00] & 0.27\\
+ & CLIP / linear SVM & \textbf{0.987} & \textbf{0.995} & 0.973 [.94,.99] & 0.25\\
+ & Fusion / RBF-SVM & 0.984 & 0.981 & \textbf{0.990} [.97,1.00] & 0.21\\
+\midrule
+\multirow{5}{*}{2} & Pose / boosting & 0.626 & 0.626 & 0.618 [.42,.81] & 0.14\\
+ & R3D frozen / LDA & 0.744 & 0.749 & 0.507 [.30,.71] & 0.05\\
+ & R3D fine-tuned & 0.790 & 0.745 & 0.472 [.24,.70] & 0.06\\
+ & CLIP / logistic reg. & \textbf{0.835} & 0.797 & 0.639 [.42,.85] & 0.16\\
+ & Fusion / MLP & 0.832 & \textbf{0.802} & \textbf{0.698} [.43,.92] & 0.11\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Course-built models, official split (CV / test AUC)}
+\label{tab:scratch}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Stage 1} & \multicolumn{2}{c}{Stage 2}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model (features) & CV & Test & CV & Test\\
+\midrule
+GD logistic reg.\ (CLIP-PCA50) & -- & 0.974 & -- & 0.625\\
+NumPy MLP (pose) & 0.748 & 0.665 & 0.524 & 0.483\\
+NumPy MLP (R3D) & 0.960 & 0.895 & 0.715 & 0.479\\
+NumPy MLP (CLIP) & 0.986 & 0.980 & 0.829 & 0.663\\
+Parzen window (pose) & 0.670 & 0.672 & 0.587 & 0.667\\
+Parzen window (R3D) & 0.964 & 0.624 & 0.735 & 0.479\\
+Parzen window (CLIP) & 0.949 & 0.914 & 0.818 & 0.663\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Near-duplicates inflate ordinary cross-validation}
+Within the training split, the median nearest-neighbour cosine similarity of CLIP embeddings is 0.964. From test to training it is only 0.849. Training clips cut from the same scene therefore land on both sides of an ordinary CV split. Scene-grouped CV lowers Stage~1 AUC by 0.074 on average, and most for R3D (0.974 to 0.835) and pose (0.792 to 0.715), while CLIP stays high (0.985 to 0.943). Stage~2 is barely affected ($-0.012$). Table~\ref{tab:robust} gives the main results under the repeated grouped protocol on all 481 clips. Length still scores 0.949 raw but only 0.563 matched, while the CLIP models keep 0.94. Adding person-crop embeddings and zero-shot scores to CLIP helps Stage~1 by just +0.003 (inside one standard deviation). A linear SVM beats logistic regression for Stage~2 by +0.014, consistently in all five repeats.
+
+\begin{table}[t]
+\caption{Scene-grouped 5-fold CV $\times$ 5 repeats on all 481 clips (mean $\pm$ s.d.\ AUC, and duration-matched AUC)}
+\label{tab:robust}
+\centering\footnotesize
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Stage & Features / model & AUC & Matched\\
+\midrule
+\multirow{6}{*}{1} & Length only & $0.949\pm0.000$ & 0.563\\
+ & Pose / boosting & $0.741\pm0.021$ & 0.717\\
+ & R3D / logistic reg. & $0.806\pm0.013$ & 0.803\\
+ & Person crops / logistic reg. & $0.852\pm0.014$ & 0.847\\
+ & CLIP / logistic reg. & $0.960\pm0.005$ & 0.942\\
+ & CLIP+crops+zero-shot / LR & $\mathbf{0.963\pm0.007}$ & \textbf{0.945}\\
+\midrule
+\multirow{5}{*}{2} & Pose / boosting & $0.602\pm0.020$ & 0.627\\
+ & R3D / logistic reg. & $0.740\pm0.015$ & 0.768\\
+ & CLIP / logistic reg. & $0.835\pm0.018$ & 0.807\\
+ & CLIP+crops / logistic reg. & $0.839\pm0.012$ & 0.810\\
+ & CLIP / linear SVM & $\mathbf{0.849\pm0.018}$ & \textbf{0.816}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{End-to-end cascade}
+The final system uses CLIP+crops+zero-shot with logistic regression for Stage~1 and CLIP with a linear SVM for Stage~2. Under grouped CV it reaches $79.8\pm1.0$\% three-class accuracy, macro-F1 $0.765\pm0.013$, anomaly recall 0.911 and a false-alarm rate of 0.119 (Table~\ref{tab:casc}). On the official split it reaches 81.7\% accuracy, recall 0.806 and no false alarms (46 of 46 normal clips). Fig.~\ref{fig:conf} shows where it fails: most errors are Violence predicted as Weaponized (26\%) and the reverse (15\%), not missed anomalies.
+
+\begin{table}[t]
+\caption{Three-class cascade results}
+\label{tab:casc}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Protocol & Accuracy & Macro-F1 & Recall & False alarm\\
+\midrule
+Grouped CV (5$\times$5) & $0.798\pm0.010$ & $0.765\pm0.013$ & 0.911 & 0.119\\
+Official test split & 0.817 & 0.735 & 0.806 & 0.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{cascade_confusion.png}
+\caption{Cascade confusion matrices (row-normalised percentages). Left: summed over 5 repeats of scene-grouped CV on all 481 clips. Right: official test split. The dominant error is the Violence/Weaponized boundary.}
+\label{fig:conf}
+\end{figure*}
+
+\section{Error Analysis}
+\textbf{Bias or variance?} Fig.~\ref{fig:lc} shows learning curves. For Stage~1, CLIP models reach a training AUC of 1.0 and a CV AUC of 0.988, a gap of 0.012, and they still improve slightly with more data. For Stage~2 the gap is about 0.12 for CLIP and 0.38 for pose boosting. The NumPy MLP sweep agrees: on CLIP and R3D, training AUC reaches 1.0 with only four hidden units while CV AUC stays flat. Stage~2 error is therefore variance, which more labelled weapon clips would reduce. Larger models will not.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{learning_curves.png}
+\caption{Learning curves (solid: cross-validated AUC, dashed: training AUC). Stage~1 CLIP models have almost no gap; Stage~2 has a large variance gap, worst for pose features.}
+\label{fig:lc}
+\end{figure*}
+
+\textbf{Slices and failure cases.} On out-of-fold Stage~1 predictions, AUC stays at or above 0.975 across bins of lighting, crowd size and keypoint confidence. The miss rate is highest for short clips under 4.5~s (0.22), where few anomalous examples exist because anomalous clips are usually long. The missed anomalies include a very dark weaponized clip (mean luminance 52 of 255) and a crowded scene with about nine people. The strongest false alarm is a near-empty normal scene.
+
+\textbf{Calibration.} An alarm should come with a trustworthy confidence. For Stage~1 CLIP logistic regression, the expected calibration error is 0.032 out-of-fold and 0.065 on test (Brier 0.041 and 0.056). A Platt-scaled~\cite{platt1999} linear SVM is slightly worse on test (0.094). Fig.~\ref{fig:rel} shows the reliability curve; it is noisy between 0.3 and 0.7 only because few clips receive such scores.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\columnwidth]{reliability.png}
+\caption{Reliability of Stage~1 probabilities on out-of-fold training predictions. The dashed line is perfect calibration.}
+\label{fig:rel}
+\end{figure}
+
+\textbf{Negative results.} Weapon features from YOLO-World~\cite{cheng2024} (first a small model at 640~px, then a large model at 1280~px plus person crops) gave single-feature AUCs between 0.41 and 0.56: in wide-angle $1280\times720$ footage a gun is a few blurred pixels. Unsupervised scores from Gaussian mixtures and $k$-means fitted on normal clips only reached at most 0.655 test AUC (pose), stayed below 0.5 for every R3D variant, and $k$-means clusters matched the three classes no better than chance (ARI $\le0.005$). PCA shows why CLIP needs a linear model rather than a density: about 50 components are needed to reach 0.979 AUC.
+
+\textbf{Realistic prevalence.} SCVD is balanced, but in real footage anomalies are rare. We subsampled anomalies in both training and test sets to 5, 10, 20 and 50\% prevalence (mean of five draws). CLIP logistic regression keeps a test AUC of 0.93 and a PR-AUC of 0.76--0.77 at 5\% prevalence, while a pose random forest falls to a PR-AUC of 0.17--0.19. At a fixed 0.5 threshold, CLIP recall drops from 0.86 (balanced) to 0.33--0.40 (5\%), so the alarm threshold must be re-tuned for the deployment prevalence. Class weighting matters most for forests: without it, the CLIP forest's PR-AUC at 5\% falls from 0.78 to 0.41.
+
+\textbf{Deployment and drift.} On a Tesla T4, CLIP feature extraction takes 0.62~s per clip and pose extraction 1.03~s; the logistic regression head takes under 1~ms and 31~KB. The population stability index between training and test features exceeds 0.25 for 36 of 43 pose and zero-shot features, which confirms that the test scenes differ from the training scenes and that drift monitoring is needed in deployment.
+
+\section{Discussion}
+\textbf{Why does a frozen image model beat a video model?} CLIP was trained on 400 million image--text pairs, so its embedding already separates concepts such as ``crowd'', ``people fighting'' and ``person holding a weapon''. A linear head only has to choose a direction in that space, which 399 clips can support. R3D-18 was trained on Kinetics actions filmed by hand-held cameras, so its features describe motion types that are rare in fixed CCTV views. Fine-tuning its 33 million parameters on 399 clips (in 5 folds, about 320 at a time) mostly fits scene appearance: its CV AUC rises but matched and test AUC fall. Hand-crafted pose features fail for a different reason: in wide-angle footage people are small, keypoints are noisy, and the most informative pose feature carries only 0.16~bits of the Stage~1 label.
+
+\textbf{What the audit changes.} Without the matched AUC, length alone (0.943) would look nearly as good as the best visual models, and a zero-shot model would look like the best Stage~2 model (0.955 test AUC). Without grouped CV, the frozen R3D would look like a 0.974 model when its honest estimate is 0.835. Both checks are cheap, need no extra labels, and change which model we would ship.
+
+\section{Limitations}
+SCVD is small. Only 36 test clips enter Stage~2, so its test AUC has an interval of about $\pm0.2$. Our grouped-CV estimate is more stable but uses the same 481 clips. We evaluate one dataset, so we cannot claim transfer to other cameras. Scene groups come from a similarity threshold (0.95), not from source-video identities, which SCVD does not provide. The task is clip-level; we do not localise events in time or space, and we do not process streams. The method depends on a large pretrained model (CLIP ViT-L/14, 0.9~GB) that needs a GPU for real-time use. Finally, the weapon class is learned from scene context rather than from the weapon itself, as the failed detector shows, so a fight with a hidden weapon will likely be called unarmed violence. Any deployment must keep a human reviewer in the loop, should respect privacy law for the cameras involved, and should report its measured false-alarm rate to operators so that alarms are weighed correctly.
+
+\section{Conclusion}
+On SCVD, a model can look strong by measuring clip length, and ordinary cross-validation hides this when near-duplicate scenes leak across folds. With a duration-matched AUC and scene-grouped CV, the most reliable detector in our study is also one of the simplest: frozen CLIP embeddings with a linear classifier, reaching 0.963 AUC for anomaly detection and 0.849 for separating weaponized from unarmed violence. The remaining error sits at that weapon boundary and is due to variance. The clearest next steps are more labelled weapon clips, source-video identities for grouping, and testing on a second surveillance dataset.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{aremu2023} T.~Aremu, L.~Zhiyuan, R.~Alameeri, M.~Khan, and A.~El~Saddik, ``SSIVD-Net: A novel salient super image classification \& detection technique for weaponized violence,'' arXiv:2207.12850, 2023.
+\bibitem{geirhos2020} R.~Geirhos \textit{et al.}, ``Shortcut learning in deep neural networks,'' \textit{Nature Machine Intelligence}, vol.~2, no.~11, pp.~665--673, 2020.
+\bibitem{kaufman2011} S.~Kaufman, S.~Rosset, and C.~Perlich, ``Leakage in data mining: Formulation, detection, and avoidance,'' in \textit{Proc. ACM SIGKDD}, 2011, pp.~556--563.
+\bibitem{sultani2018} W.~Sultani, C.~Chen, and M.~Shah, ``Real-world anomaly detection in surveillance videos,'' in \textit{Proc. IEEE CVPR}, 2018, pp.~6479--6488.
+\bibitem{cheng2021} M.~Cheng, K.~Cai, and M.~Li, ``RWF-2000: An open large scale video database for violence detection,'' in \textit{Proc. ICPR}, 2021, pp.~4183--4190.
+\bibitem{tran2018} D.~Tran, H.~Wang, L.~Torresani, J.~Ray, Y.~LeCun, and M.~Paluri, ``A closer look at spatiotemporal convolutions for action recognition,'' in \textit{Proc. IEEE CVPR}, 2018, pp.~6450--6459.
+\bibitem{kay2017} W.~Kay \textit{et al.}, ``The Kinetics human action video dataset,'' arXiv:1705.06950, 2017.
+\bibitem{radford2021} A.~Radford \textit{et al.}, ``Learning transferable visual models from natural language supervision,'' in \textit{Proc. ICML}, PMLR 139, 2021, pp.~8748--8763.
+\bibitem{cheng2024} T.~Cheng, L.~Song, Y.~Ge, W.~Liu, X.~Wang, and Y.~Shan, ``YOLO-World: Real-time open-vocabulary object detection,'' in \textit{Proc. IEEE/CVF CVPR}, 2024, pp.~16901--16911.
+\bibitem{jocher2023} G.~Jocher, A.~Chaurasia, and J.~Qiu, ``Ultralytics YOLOv8,'' software, 2023. [Online]. Available: \url{https://github.com/ultralytics/ultralytics}
+\bibitem{zhang2022} Y.~Zhang \textit{et al.}, ``ByteTrack: Multi-object tracking by associating every detection box,'' in \textit{Proc. ECCV}, 2022, pp.~1--21.
+\bibitem{farneback2003} G.~Farneb\"ack, ``Two-frame motion estimation based on polynomial expansion,'' in \textit{Proc. SCIA}, LNCS 2749, 2003, pp.~363--370.
+\bibitem{pedregosa2011} F.~Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol.~12, pp.~2825--2830, 2011.
+\bibitem{parzen1962} E.~Parzen, ``On estimation of a probability density function and mode,'' \textit{Ann. Math. Statist.}, vol.~33, no.~3, pp.~1065--1076, 1962.
+\bibitem{breiman2001} L.~Breiman, ``Random forests,'' \textit{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001.
+\bibitem{friedman2001} J.~H.~Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{Ann. Statist.}, vol.~29, no.~5, pp.~1189--1232, 2001.
+\bibitem{cover1967} T.~Cover and P.~Hart, ``Nearest neighbor pattern classification,'' \textit{IEEE Trans. Inf. Theory}, vol.~13, no.~1, pp.~21--27, 1967.
+\bibitem{cortes1995} C.~Cortes and V.~Vapnik, ``Support-vector networks,'' \textit{Machine Learning}, vol.~20, no.~3, pp.~273--297, 1995.
+\bibitem{dempster1977} A.~P.~Dempster, N.~M.~Laird, and D.~B.~Rubin, ``Maximum likelihood from incomplete data via the EM algorithm,'' \textit{J. Roy. Statist. Soc. B}, vol.~39, no.~1, pp.~1--38, 1977.
+\bibitem{rumelhart1986} D.~E.~Rumelhart, G.~E.~Hinton, and R.~J.~Williams, ``Learning representations by back-propagating errors,'' \textit{Nature}, vol.~323, pp.~533--536, 1986.
+\bibitem{lloyd1982} S.~Lloyd, ``Least squares quantization in PCM,'' \textit{IEEE Trans. Inf. Theory}, vol.~28, no.~2, pp.~129--137, 1982.
+\bibitem{hubert1985} L.~Hubert and P.~Arabie, ``Comparing partitions,'' \textit{J. Classification}, vol.~2, pp.~193--218, 1985.
+\bibitem{efron1979} B.~Efron, ``Bootstrap methods: Another look at the jackknife,'' \textit{Ann. Statist.}, vol.~7, no.~1, pp.~1--26, 1979.
+\bibitem{platt1999} J.~Platt, ``Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods,'' in \textit{Advances in Large Margin Classifiers}, MIT Press, 1999, pp.~61--74.
+\end{thebibliography}
+
+\end{document}
