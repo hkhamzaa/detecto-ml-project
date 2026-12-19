@@ -1,0 +1,58 @@
+cached clips (481, 16, 128, 171, 3)
+fold 1
+Downloading: "https://download.pytorch.org/models/r3d_18-b3b3357e.pth" to /root/.cache/torch/hub/checkpoints/r3d_18-b3b3357e.pth
+  0%|          | 0.00/127M [00:00<?, ?B/s] 14%|█▍        | 18.1M/127M [00:00<00:00, 190MB/s] 29%|██▉       | 37.1M/127M [00:00<00:00, 195MB/s] 44%|████▍     | 56.0M/127M [00:00<00:00, 196MB/s] 59%|█████▉    | 74.9M/127M [00:00<00:00, 196MB/s] 74%|███████▎  | 93.9M/127M [00:00<00:00, 197MB/s] 89%|████████▊ | 113M/127M [00:00<00:00, 197MB/s] 100%|██████████| 127M/127M [00:00<00:00, 196MB/s]
+   ep 1 loss 1.059
+   ep 2 loss 0.606
+   ep 3 loss 0.332
+   ep 4 loss 0.160
+   ep 5 loss 0.159
+   ep 6 loss 0.129
+   ep 7 loss 0.064
+   ep 8 loss 0.104
+fold 2
+   ep 1 loss 1.070
+   ep 2 loss 0.630
+   ep 3 loss 0.413
+   ep 4 loss 0.200
+   ep 5 loss 0.143
+   ep 6 loss 0.128
+   ep 7 loss 0.058
+   ep 8 loss 0.080
+fold 3
+   ep 1 loss 1.050
+   ep 2 loss 0.665
+   ep 3 loss 0.407
+   ep 4 loss 0.191
+   ep 5 loss 0.178
+   ep 6 loss 0.154
+   ep 7 loss 0.069
+   ep 8 loss 0.067
+fold 4
+   ep 1 loss 1.067
+   ep 2 loss 0.633
+   ep 3 loss 0.322
+   ep 4 loss 0.208
+   ep 5 loss 0.156
+   ep 6 loss 0.125
+   ep 7 loss 0.083
+   ep 8 loss 0.065
+fold 5
+   ep 1 loss 1.074
+   ep 2 loss 0.683
+   ep 3 loss 0.384
+   ep 4 loss 0.166
+   ep 5 loss 0.154
+   ep 6 loss 0.123
+   ep 7 loss 0.058
+   ep 8 loss 0.058
+final model on all train
+   ep 1 loss 1.056
+   ep 2 loss 0.648
+   ep 3 loss 0.369
+   ep 4 loss 0.241
+   ep 5 loss 0.150
+   ep 6 loss 0.130
+   ep 7 loss 0.084
+   ep 8 loss 0.051
+fine-tune done in 6.5 min

@@ -1,0 +1,25 @@
+Upload to the GitHub repo (browser only, no git needed). Make 5 commits, one per step.
+Before you start: accept the repo invite (GitHub email / notifications) and stay logged in to your own account.
+
+1) Open the repo > click the "src" folder > Add file > Upload files
+   Drag in ALL files from this zip's  src/  folder.
+   Commit message:  Add model zoo, NumPy MLP, Parzen window and R3D-18 fine-tuning
+   Choose "Commit directly to the main branch" > Commit changes.
+
+2) Go back to the repo > click the "results" folder > Add file > Upload files
+   Drag in all FILES from  results/  (the .csv and .png files)  AND  the  logs  folder itself.
+   Commit message:  Add model results, figures and logs
+
+3) Still inside "results" > Add file > Upload files
+   Drag in the  preds  folder from  preds_stage1/
+   Commit message:  Add Stage 1 model predictions
+
+4) Inside "results" again > Add file > Upload files
+   Drag in the  preds  folder from  preds_stage2/
+   Commit message:  Add Stage 2 model predictions
+
+5) Go back to the repo > click the "notebooks" folder > Add file > Upload files
+   Drag in  cctv-finetune.ipynb  from  notebooks/
+   Commit message:  Add R3D-18 fine-tuning notebook
+
+Do not upload this txt file. Know what your files do: you may be asked about them.

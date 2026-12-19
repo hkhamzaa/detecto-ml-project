@@ -1,0 +1,8 @@
+S1 pose  parzen  cv 0.670  m 0.685  test 0.672 [0.55-0.79]  f1 0.598  {'clf__h': 2.0, 'clf__nc': 20}
+S1 r3d   parzen  cv 0.964  m 0.940  test 0.624 [0.50-0.74]  f1 0.594  {'clf__h': 1.0, 'clf__nc': 20}
+S1 clip  parzen  cv 0.949  m 0.862  test 0.914 [0.84-0.98]  f1 0.756  {'clf__h': 2.0, 'clf__nc': 20}
+S2 pose  parzen  cv 0.587  m 0.538  test 0.667 [0.47-0.86]  f1 0.800  {'clf__h': 2.0, 'clf__nc': 5}
+S2 r3d   parzen  cv 0.735  m 0.762  test 0.479 [0.30-0.67]  f1 0.691  {'clf__h': 2.0, 'clf__nc': 20}
+S2 clip  parzen  cv 0.818  m 0.780  test 0.663 [0.42-0.88]  f1 0.800  {'clf__h': 2.0, 'clf__nc': 20}
+
+Parzen window = class-conditional Gaussian kernel density in a whitened PCA space, Bayes rule with class priors; h = kernel width.
