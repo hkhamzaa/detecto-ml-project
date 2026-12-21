@@ -1,0 +1,13 @@
+stage,sec_per_clip,size_kb
+"pose + flow features (YOLOv8n-pose, 30 frames)",1.0272515416145325,
+CLIP ViT-L/14 image features (16 frames),0.6186743974685669,
+R3D-18 forward pass only (16x112x112),0.05069314241409302,
+classifier forest on pose,0.07180269479751587,2920.1201171875
+classifier logreg on clip,0.0009428179264068604,31.3115234375
+classifier svm_lin on clip,0.0008710539340972901,681.95703125
+classifier logreg on r3d,0.0008943438529968262,21.3115234375
+weights file yolov8n-pose.pt,,6672.4931640625
+weights file yolov8s-worldv2.pt,,25315.4609375
+weights file yolov8l-worldv2.pt,,92016.2421875
+weights file r3d18_ft.pt,,129640.6982421875
+weights file CLIP ViT-L/14,,910906.380859375

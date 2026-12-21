@@ -1,0 +1,74 @@
+clips 481 | sets {'pose': 31, 'r3d': 512, 'clip': 768, 'zs': 12, 'crop': 768, 'czs': 18}
+scene groups (CLIP cosine >= 0.95): 267 | clips in multi-clip groups: 274
+groups that span the official train/test split: 1
+stage 1 rep 1 done
+stage 1 rep 2 done
+stage 1 rep 3 done
+stage 1 rep 4 done
+stage 1 rep 5 done
+stage 2 rep 1 done
+stage 2 rep 2 done
+stage 2 rep 3 done
+stage 2 rep 4 done
+stage 2 rep 5 done
+
+=== Robust evaluation: all 481 clips, scene-grouped 5-fold CV x 5 repeats (mean +- sd AUC) ===
+
+Stage 1
+                                       model  auc_mean  auc_sd  m_auc
+                        clip+crop+czs|logreg     0.963   0.007  0.945
+                            clip+crop|logreg     0.961   0.007  0.942
+                                clip|svm_lin     0.961   0.004  0.939
+                          clip+zs+czs|logreg     0.961   0.005  0.937
+                                 clip|logreg     0.960   0.005  0.942
+             clip|logreg + crop|logreg (avg)     0.953   0.005  0.931
+clip|logreg + crop|logreg + r3d|logreg (avg)     0.950   0.006  0.943
+                               duration only     0.949   0.000  0.563
+              clip|logreg + czs|logreg (avg)     0.938   0.004  0.915
+         clip+crop|logreg + r3d|logreg (avg)     0.936   0.004  0.931
+                                 crop|logreg     0.852   0.014  0.847
+                                   zs|logreg     0.816   0.008  0.722
+                                  r3d|logreg     0.806   0.013  0.803
+                                  czs|logreg     0.778   0.014  0.688
+                                  pose|boost     0.741   0.021  0.717
+
+Stage 2
+                                       model  auc_mean  auc_sd  m_auc
+                                clip|svm_lin     0.849   0.018  0.816
+                          clip+zs+czs|logreg     0.839   0.019  0.809
+                            clip+crop|logreg     0.839   0.012  0.810
+         clip+crop|logreg + r3d|logreg (avg)     0.836   0.015  0.836
+                                 clip|logreg     0.835   0.018  0.807
+                        clip+crop+czs|logreg     0.834   0.013  0.805
+clip|logreg + crop|logreg + r3d|logreg (avg)     0.833   0.018  0.816
+             clip|logreg + crop|logreg (avg)     0.821   0.017  0.785
+              clip|logreg + czs|logreg (avg)     0.792   0.006  0.781
+                                  r3d|logreg     0.740   0.015  0.768
+                                   zs|logreg     0.723   0.019  0.678
+                                 crop|logreg     0.716   0.018  0.672
+                                  czs|logreg     0.641   0.012  0.642
+                                  pose|boost     0.602   0.020  0.627
+                               duration only     0.169   0.000  0.385
+
+best by robust CV: {1: 'clip+crop+czs|logreg', 2: 'clip|svm_lin'}
+
+=== Paired comparison over repeats (best vs previous best clip|logreg) ===
+stage 1: clip+crop+czs|logreg minus clip|logreg = +0.003 (per-repeat diffs [ 0.002  0.015 -0.008 -0.001  0.005])
+stage 2: clip|svm_lin minus clip|logreg = +0.014 (per-repeat diffs [0.016 0.013 0.015 0.018 0.008])
+
+=== 3-class cascade under scene-grouped CV (thresholds tuned on inner folds) ===
+stage 1 model: clip+crop+czs|logreg | stage 2 model: clip|svm_lin
+accuracy 0.798 +- 0.010 | macro-F1 0.765 +- 0.013 | anomaly recall 0.911 | false alarm rate 0.119
+summed confusion over 5 repeats (rows true N/V/W):
+            Normal  Violence  Weaponized
+Normal        1084        62          84
+Violence        36       377         142
+Weaponized      68        93         459
+
+=== Same cascade on the OFFICIAL split (train -> test once) ===
+stage 1 test AUC 0.964 | stage 2 test AUC (anomalous clips) 0.663
+accuracy 0.817 | macro-F1 0.735 | anomaly recall 0.806 | false alarm rate 0.000
+            Normal  Violence  Weaponized
+Normal          46         0           0
+Violence         1         7           4
+Weaponized       6         4          14

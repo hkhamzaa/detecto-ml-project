@@ -1,0 +1,41 @@
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n-pose.pt to 'yolov8n-pose.pt': 100% ━━━━━━━━━━━━ 6.5MB 117.3MB/s 0.1s
+[31m[1mrequirements:[0m Ultralytics requirement ['lap>=0.5.12'] not found, attempting AutoUpdate...
+Using Python 3.13.16 environment at: /usr
+Resolved 2 packages in 171ms
+Downloading lap (1.7MiB)
+ Downloaded lap
+Prepared 1 package in 23ms
+Installed 1 package in 1ms
+ + lap==0.5.14
+
+[31m[1mrequirements:[0m AutoUpdate success ✅ 0.5s
+WARNING ⚠️ [31m[1mrequirements:[0m [1mRestart runtime or rerun command for updates to take effect[0m
+
+Device: Tesla T4
+                                         stage  sec_per_clip     size_kb
+pose + flow features (YOLOv8n-pose, 30 frames)        1.0273         NaN
+      CLIP ViT-L/14 image features (16 frames)        0.6187         NaN
+         R3D-18 forward pass only (16x112x112)        0.0507         NaN
+                     classifier forest on pose        0.0718   2920.1201
+                     classifier logreg on clip        0.0009     31.3115
+                    classifier svm_lin on clip        0.0009    681.9570
+                      classifier logreg on r3d        0.0009     21.3115
+                  weights file yolov8n-pose.pt           NaN   6672.4932
+               weights file yolov8s-worldv2.pt           NaN  25315.4609
+               weights file yolov8l-worldv2.pt           NaN  92016.2422
+                      weights file r3d18_ft.pt           NaN 129640.6982
+                    weights file CLIP ViT-L/14           NaN 910906.3809
+
+Population stability index train -> test (monitoring demo; >0.25 = large shift, 0.1-0.25 = moderate):
+        feature   psi
+  f_z_fight_max 1.566
+f_flow_all_mean 1.160
+     f_prox_std 1.145
+    f_dmin_mean 0.935
+    f_wrist_std 0.803
+ f_z_fight_mean 0.801
+ f_flow_out_p90 0.798
+  f_z_empty_max 0.791
+ f_z_empty_mean 0.722
+ f_flow_out_std 0.681
+features with PSI > 0.25: 36 of 43

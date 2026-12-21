@@ -1,0 +1,18 @@
+=== Near-duplicate groups inside the TRAIN split (CLIP cosine) ===
+  threshold 0.90: 137 groups for 399 clips | largest group 53 | clips sharing a group 315
+  threshold 0.95: 226 groups for 399 clips | largest group 17 | clips sharing a group 226
+  threshold 0.97: 276 groups for 399 clips | largest group 15 | clips sharing a group 169
+groups at 0.95 that mix classes: 17 of 53 multi-clip groups
+S1 pose  boost    random-CV 0.792 | grouped-CV 0.715 | grouped matched 0.657 | test 0.723
+S1 r3d   svm_rbf  random-CV 0.974 | grouped-CV 0.835 | grouped matched 0.826 | test 0.795
+S1 clip  svm_lin  random-CV 0.985 | grouped-CV 0.943 | grouped matched 0.935 | test 0.973
+S1 zs    boost    random-CV 0.886 | grouped-CV 0.817 | grouped matched 0.759 | test 0.973
+S1 fuse  svm_rbf  random-CV 0.983 | grouped-CV 0.938 | grouped matched 0.919 | test 0.990
+S2 pose  boost    random-CV 0.618 | grouped-CV 0.635 | grouped matched 0.585 | test 0.618
+S2 r3d   lda      random-CV 0.769 | grouped-CV 0.786 | grouped matched 0.789 | test 0.507
+S2 clip  logreg   random-CV 0.867 | grouped-CV 0.873 | grouped matched 0.847 | test 0.639
+S2 zs    logreg   random-CV 0.672 | grouped-CV 0.684 | grouped matched 0.588 | test 0.955
+S2 fuse  mlp      random-CV 0.870 | grouped-CV 0.878 | grouped matched 0.868 | test 0.698
+
+mean optimism of random CV (random - grouped): {1: 0.074, 2: -0.012}
+saved grouped_cv.csv
