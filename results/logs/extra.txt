@@ -1,0 +1,37 @@
+=== Information theory (Week 6) ===
+Stage 1: label entropy H(Y) = 1.000 bits (n=399)
+Stage 2: label entropy H(Y) = 1.000 bits (n=199)
+Stage 1 top 8 by I(X;Y) in bits (duration rank 1 of 32):
+          feature  mi_bits  frac_of_hy
+     t_duration_s    0.738       0.738
+      f_ddmin_std    0.156       0.156
+     f_multi_frac    0.131       0.131
+f_flow_ratio_mean    0.113       0.113
+    f_flow_in_p90    0.113       0.113
+   f_flow_in_mean    0.111       0.111
+   f_flow_out_p90    0.111       0.111
+   f_flow_all_p90    0.106       0.106
+Stage 2 top 8 by I(X;Y) in bits (duration rank 1 of 32):
+      feature  mi_bits  frac_of_hy
+ t_duration_s    0.360       0.360
+ f_angvel_p90    0.125       0.125
+  f_ddmin_p90    0.114       0.114
+ f_multi_frac    0.095       0.095
+ f_wrist_mean    0.088       0.088
+f_angvel_mean    0.087       0.087
+ f_ddmin_mean    0.068       0.068
+ f_angvel_std    0.052       0.052
+
+=== Logistic regression by batch gradient descent from scratch (Weeks 2-4) ===
+Loss = mean negative log-likelihood (cross-entropy) + L2; same as maximum likelihood with a Gaussian prior.
+ stage  gd_test_auc  sklearn_test_auc  max_prob_gap  final_loss
+     1        0.974             0.974        0.0051      0.0913
+     2        0.625             0.625        0.0020      0.2450
+
+=== Probability calibration of the Stage 1 model (Week 4) ===
+               model      part   auc  brier  log_loss   ece
+         clip logreg train OOF 0.986  0.041     0.165 0.032
+         clip logreg      test 0.981  0.056     0.187 0.065
+clip svm_lin (Platt) train OOF 0.985  0.041     0.207 0.041
+clip svm_lin (Platt)      test 0.973  0.060     0.179 0.094
+saved mutual_info.csv, gd_loss.png, reliability.png, calibration.csv

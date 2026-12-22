@@ -1,0 +1,78 @@
+Gradient check (relative error, should be < 1e-6):
+  W1  4.19e-11
+  b1  8.23e-11
+  W2  1.41e-11
+  b2  1.30e-11
+
+Stage 1 pose  hidden-size sweep:
+  h  train_auc  cv_auc
+  2      0.869   0.747
+  4      0.927   0.705
+  8      0.980   0.712
+ 16      0.998   0.736
+ 32      0.999   0.753
+ 64      1.000   0.762
+128      0.999   0.750
+256      1.000   0.767
+  tuned np_mlp: cv 0.748  m 0.712  test 0.665 [0.54-0.79] f1 0.607  {'clf__h': 32, 'clf__lam': 0.001}
+
+Stage 1 r3d  hidden-size sweep:
+  h  train_auc  cv_auc
+  2      0.992   0.922
+  4      1.000   0.952
+  8      1.000   0.956
+ 16      1.000   0.959
+ 32      1.000   0.962
+ 64      1.000   0.961
+128      1.000   0.961
+256      1.000   0.961
+  tuned np_mlp: cv 0.960  m 0.953  test 0.895 [0.82-0.96] f1 0.775  {'clf__h': 32, 'clf__lam': 0.001}
+
+Stage 1 clip  hidden-size sweep:
+  h  train_auc  cv_auc
+  2        1.0   0.979
+  4        1.0   0.981
+  8        1.0   0.986
+ 16        1.0   0.987
+ 32        1.0   0.985
+ 64        1.0   0.986
+128        1.0   0.987
+256        1.0   0.976
+  tuned np_mlp: cv 0.986  m 0.989  test 0.980 [0.95-1.00] f1 0.909  {'clf__h': 128, 'clf__lam': 0.001}
+
+Stage 2 pose  hidden-size sweep:
+  h  train_auc  cv_auc
+  2      0.754   0.493
+  4      0.968   0.530
+  8      0.992   0.525
+ 16      1.000   0.537
+ 32      1.000   0.558
+ 64      1.000   0.533
+128      1.000   0.537
+256      1.000   0.539
+  tuned np_mlp: cv 0.524  m 0.532  test 0.483 [0.28-0.68] f1 0.786  {'clf__h': 32, 'clf__lam': 0.001}
+
+Stage 2 r3d  hidden-size sweep:
+  h  train_auc  cv_auc
+  2      0.975   0.749
+  4      1.000   0.741
+  8      1.000   0.762
+ 16      1.000   0.763
+ 32      1.000   0.759
+ 64      1.000   0.765
+128      1.000   0.768
+256      1.000   0.762
+  tuned np_mlp: cv 0.715  m 0.712  test 0.479 [0.28-0.69] f1 0.717  {'clf__h': 128, 'clf__lam': 0.001}
+
+Stage 2 clip  hidden-size sweep:
+  h  train_auc  cv_auc
+  2      0.995   0.868
+  4      1.000   0.869
+  8      1.000   0.868
+ 16      1.000   0.873
+ 32      1.000   0.881
+ 64      1.000   0.878
+128      1.000   0.874
+256      1.000   0.876
+  tuned np_mlp: cv 0.829  m 0.797  test 0.663 [0.44-0.86] f1 0.723  {'clf__h': 32, 'clf__lam': 0.001}
+saved mlp_capacity.png

@@ -1,0 +1,48 @@
+=== PCA (Week 15) ===
+pose  dims   31 | components for 90% variance: 9
+r3d   dims  399 | components for 90% variance: 106
+clip  dims  399 | components for 90% variance: 83
+
+CV AUC of PCA(n) + logistic regression:
+n             2      5      10     20     50     100    200
+stage fset                                                 
+1     clip  0.660  0.833  0.922  0.948  0.979  0.985  0.986
+      pose  0.577  0.599  0.607  0.697    NaN    NaN    NaN
+      r3d   0.569  0.739  0.772  0.882  0.913  0.931  0.945
+2     clip  0.729  0.779  0.825  0.851  0.826  0.847    NaN
+      pose  0.558  0.585  0.545  0.532    NaN    NaN    NaN
+      r3d   0.520  0.571  0.551  0.704  0.702  0.734    NaN
+pose  |corr(PC_i, clip length)| for PC1-5: [0.17 0.13 0.01 0.05 0.09]
+r3d   |corr(PC_i, clip length)| for PC1-5: [0.09 0.28 0.2  0.07 0.36]
+clip  |corr(PC_i, clip length)| for PC1-5: [0.38 0.23 0.12 0.57 0.03]
+
+=== Unsupervised anomaly detection, trained on NORMAL clips only (Week 14) ===
+Stage 1 test AUC with no anomaly labels used in training:
+fset           method  test_auc  m_auc_te
+pose          GMM k=1     0.584     0.886
+pose          GMM k=2     0.655     0.914
+pose          GMM k=4     0.621     0.929
+pose k-means dist k=3     0.617     0.929
+pose k-means dist k=8     0.607     0.886
+ r3d          GMM k=1     0.299     0.200
+ r3d          GMM k=2     0.261     0.086
+ r3d          GMM k=4     0.350     0.571
+ r3d k-means dist k=3     0.320     0.329
+ r3d k-means dist k=8     0.263     0.214
+clip          GMM k=1     0.557     0.557
+clip          GMM k=2     0.380     0.271
+clip          GMM k=4     0.159     0.171
+clip k-means dist k=3     0.310     0.486
+clip k-means dist k=8     0.619     0.700
+
+k-means (k=3) on all train clips vs true 3 classes, adjusted Rand index:
+  pose  ARI -0.001 | cluster sizes [125, 48, 226]
+  r3d   ARI 0.002 | cluster sizes [104, 90, 205]
+  clip  ARI 0.005 | cluster sizes [54, 226, 119]
+
+=== Leakage check: near-duplicate clips across train and test ===
+  test clips with a train neighbour of cosine >= 0.90: 14 of 82 (same label: 9)
+  test clips with a train neighbour of cosine >= 0.95: 5 of 82 (same label: 5)
+  test clips with a train neighbour of cosine >= 0.98: 4 of 82 (same label: 4)
+  median nearest-neighbour cosine: test->train 0.849 | train->train 0.964
+saved pca.png, pca_curve.csv, unsupervised.csv, leakage_nn.csv
